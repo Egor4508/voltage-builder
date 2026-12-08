@@ -52,7 +52,7 @@ jobs:
         run: |
           cd ~/voltage
           mkdir -p external/chromium-webview && touch external/chromium-webview/Android.mk
-          rm -rf hardware/ril device/google/cuttlefish device/generic/goldfish
+          rm -rf hardware/ril device/google/cuttlefish/guest/hals/ril
           sed -i '/sap-api-java-static/d' packages/modules/Bluetooth/android/app/Android.bp
           source build/envsetup.sh
           lunch voltage_odin-userdebug
