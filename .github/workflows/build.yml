@@ -28,7 +28,8 @@ jobs:
       - name: Sync VoltageOS 13 source
         run: |
           mkdir -p ~/voltage && cd ~/voltage
-          repo init -u https://github.com -b 13 --depth=1 --git-lfs
+          MANIFEST_URL="https://github.com"
+          yes | repo init -u "$MANIFEST_URL" -b 13 --depth=1
           repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
           rm -rf ~/voltage/.repo
 
