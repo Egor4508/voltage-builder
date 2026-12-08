@@ -51,6 +51,7 @@ jobs:
       - name: Build ROM
         run: |
           cd ~/voltage
+          rm -rf external/armnn
           source build/envsetup.sh
           lunch voltage_odin-userdebug
           mka bacon -j$(nproc --all)
