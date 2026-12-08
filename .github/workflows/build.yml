@@ -52,6 +52,7 @@ jobs:
         run: |
           cd ~/voltage
           mkdir -p external/chromium-webview && touch external/chromium-webview/Android.mk
+          rm -rf hardware/ril
           source build/envsetup.sh
           lunch voltage_odin-userdebug
           mka bacon -j$(nproc --all)
