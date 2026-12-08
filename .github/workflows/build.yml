@@ -30,7 +30,7 @@ jobs:
           mkdir -p ~/voltage && cd ~/voltage
           U1="https://github.com"
           U2="VoltageOS/manifest.git"
-          repo init -u "${U1}${U2}" -b 13 --depth=1
+          repo init -u "${U1}/${U2}" -b 13 --depth=1
           repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
           rm -rf ~/voltage/.repo
 
@@ -38,12 +38,12 @@ jobs:
         run: |
           cd ~/voltage
           G="https://github.com"
-          git clone "${G}Egor4508/android_device_sony_odin.git" -b lineage-20.0 device/sony/odin
-          git clone "${G}sony-fusion3-dev/android_device_sony_fusion3-common.git" -b lineage-20.0 device/sony/fusion3-common
-          git clone "${G}sony-fusion3-dev/android_device_sony_common.git" -b lineage-20.0 device/sony/common
-          git clone "${G}sony-fusion3-dev/android_hardware_sony_DASH.git" -b lineage-20.0 hardware/sony/DASH
-          git clone "${G}sony-fusion3-dev/android_kernel_sony_apq8064.git" -b lineage-20.0 kernel/sony/apq8064
-          git clone "${G}sony-fusion3-dev/proprietary_vendor_sony.git" -b lineage-20.0 vendor/sony
+          git clone "${G}/Egor4508/android_device_sony_odin.git" -b lineage-20.0 device/sony/odin
+          git clone "${G}/sony-fusion3-dev/android_device_sony_fusion3-common.git" -b lineage-20.0 device/sony/fusion3-common
+          git clone "${G}/sony-fusion3-dev/android_device_sony_common.git" -b lineage-20.0 device/sony/common
+          git clone "${G}/sony-fusion3-dev/android_hardware_sony_DASH.git" -b lineage-20.0 hardware/sony/DASH
+          git clone "${G}/sony-fusion3-dev/android_kernel_sony_apq8064.git" -b lineage-20.0 kernel/sony/apq8064
+          git clone "${G}/sony-fusion3-dev/proprietary_vendor_sony.git" -b lineage-20.0 vendor/sony
 
       - name: Build ROM
         run: |
