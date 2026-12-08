@@ -53,6 +53,7 @@ jobs:
           cd ~/voltage
           mkdir -p external/chromium-webview && touch external/chromium-webview/Android.mk
           rm -rf hardware/ril
+          sed -i '/BOARD_HAVE_BLUETOOTH_QCOM/d' device/sony/*/BoardConfig*.mk
           source build/envsetup.sh
           lunch voltage_odin-userdebug
           mka bacon -j$(nproc --all)
