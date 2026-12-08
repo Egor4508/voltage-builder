@@ -51,7 +51,7 @@ jobs:
       - name: Build ROM
         run: |
           cd ~/voltage
-          rm -rf external/armnn
+          mkdir -p external/chromium-webview && touch external/chromium-webview/Android.mk
           source build/envsetup.sh
           lunch voltage_odin-userdebug
           mka bacon -j$(nproc --all)
