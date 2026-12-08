@@ -38,12 +38,15 @@ jobs:
         run: |
           cd ~/voltage
           G="https://github.com"
-          git clone "${G}/Egor4508/android_device_sony_odin.git" -b lineage-20.0 device/sony/odin
-          git clone "${G}/sony-fusion3-dev/android_device_sony_fusion3-common.git" -b lineage-20.0 device/sony/fusion3-common
-          git clone "${G}/sony-fusion3-dev/android_device_sony_common.git" -b lineage-20.0 device/sony/common
-          git clone "${G}/sony-fusion3-dev/android_hardware_sony_DASH.git" -b lineage-20.0 hardware/sony/DASH
-          git clone "${G}/sony-fusion3-dev/android_kernel_sony_apq8064.git" -b lineage-20.0 kernel/sony/apq8064
-          git clone "${G}/sony-fusion3-dev/proprietary_vendor_sony.git" -b lineage-20.0 vendor/sony
+          clone_tree() {
+            git clone "$1" -b lineage-20.0 "$2" || git clone "$1" -b lineage-19.1 "$2" || git clone "$1" "$2"
+          }
+          clone_tree "${G}/Egor4508/android_device_sony_odin.git" device/sony/odin
+          clone_tree "${G}/sony-fusion3-dev/android_device_sony_fusion3-common.git" device/sony/fusion3-common
+          clone_tree "${G}/sony-fusion3-dev/android_device_sony_common.git" device/sony/common
+          clone_tree "${G}/sony-fusion3-dev/android_hardware_sony_DASH.git" hardware/sony/DASH
+          clone_tree "${G}/sony-fusion3-dev/android_kernel_sony_apq8064.git" kernel/sony/apq8064
+          clone_tree "${G}/sony-fusion3-dev/proprietary_vendor_sony.git" vendor/sony
 
       - name: Build ROM
         run: |
