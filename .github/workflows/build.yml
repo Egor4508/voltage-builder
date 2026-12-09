@@ -1,65 +1,77 @@
-name: Build VoltageOS for Sony Xperia ZL
+name: Build PixelExperience for odin
 
 on:
   workflow_dispatch:
 
 jobs:
   build:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-20.04
     timeout-minutes: 360
 
     steps:
-      - name: Clean disk space
+      - name: Free up disk space
         run: |
-          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/android
-          sudo docker image prune --all --force
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/share/boost
+          sudo apt-get clean
 
-      - name: Install build packages
+      - name: Setup Swap
+        run: |
+          sudo fallocate -l 16G /swapfile
+          sudo chmod 600 /swapfile
+          sudo mkswap /swapfile
+          sudo swapon /swapfile
+
+      - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y bc bison build-essential ccache curl flex g++-multilib gcc-multilib git git-lfs gnupg gperf imagemagick lib32ncurses5-dev lib32readline-dev lib32z1-dev liblz4-tool libncurses5 libncurses5-dev libsdl1.2-dev libssl-dev libxml2 libxml2-utils lzop pngcrush repo rsync schedtool squashfs-tools xsltproc zip zlib1g-dev python-is-python3
+          sudo apt-get install -y bc bison build-essential ccache curl flex g++-multilib gcc-multilib git gnupg gperf imagemagick lib32ncurses5-dev lib32readline-dev lib32z1-dev liblz4-tool libncurses5 libncurses5-dev libsdl1.2-dev libssl-dev libxml2 libxml2-utils lzop pngcrush rsync schedtool squashfs-tools xsltproc zip zlib1g-dev python-is-python3 openjdk-8-jdk
 
-      - name: Setup Git
+      - name: Install repo
         run: |
+          mkdir -p ~/bin
+          curl -s https://googleapis.com > ~/bin/repo
+          chmod a+x ~/bin/repo
+          echo "$HOME/bin" >> $GITHUB_PATH
+
+      - name: Init PixelExperience Pie
+        run: |
+          mkdir -p ~/pe && cd ~/pe
+          git config --global user.email "builder@github.com"
           git config --global user.name "Builder"
-          git config --global user.email "builder@example.com"
-          git config --global color.ui false
-
-      - name: Sync VoltageOS 13 source
-        run: |
-          mkdir -p ~/voltage && cd ~/voltage
-          U1="https://github.com"
-          U2="VoltageOS/manifest.git"
-          repo init -u "${U1}/${U2}" -b 13 --depth=1
+          repo init --depth=1 -u https://github.com -b pie
+          mkdir -p .repo/local_manifests
+          cat << 'XML' > .repo/local_manifests/odin.xml
+          <?xml version="1.0" encoding="UTF-8"?>
+          <manifest>
+            <project name="LineageOS/android_device_sony_odin" path="device/sony/odin" remote="github" revision="lineage-16.0" />
+            <project name="LineageOS/android_device_sony_fusion3-common" path="device/sony/fusion3-common" remote="github" revision="lineage-16.0" />
+            <project name="LineageOS/android_kernel_sony_apq8064" path="kernel/sony/apq8064" remote="github" revision="lineage-16.0" />
+            <project name="LineageOS/android_device_sony_common" path="device/sony/common" remote="github" revision="lineage-16.0" />
+            <project name="LineageOS/android_device_qcom_common" path="device/qcom/common" remote="github" revision="lineage-16.0" />
+            <project name="LineageOS/android_hardware_sony_thermanager" path="hardware/sony/thermanager" remote="github" revision="lineage-16.0" />
+            <project name="LineageOS/android_hardware_sony_timekeep" path="hardware/sony/timekeep" remote="github" revision="lineage-16.0" />
+            <project name="TheMuppets/proprietary_vendor_sony" path="vendor/sony" remote="github" revision="lineage-16.0" />
+          </manifest>
+          XML
           repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
-          rm -rf ~/voltage/.repo
 
-      - name: Clone Sony Xperia ZL trees
+      - name: Adapt device tree for PE
         run: |
-          cd ~/voltage
-          G="https://github.com"
-          clone_tree() {
-            git clone "$1" -b lineage-20.0 "$2" || git clone "$1" -b lineage-19.1 "$2" || git clone "$1" "$2"
-          }
-          clone_tree "${G}/Egor4508/android_device_sony_odin.git" device/sony/odin
-          clone_tree "${G}/sony-fusion3-dev/android_device_sony_fusion3-common.git" device/sony/fusion3-common
-          clone_tree "${G}/sony-fusion3-dev/android_device_sony_common.git" device/sony/common
-          clone_tree "${G}/sony-fusion3-dev/android_hardware_sony_DASH.git" hardware/sony/DASH
-          clone_tree "${G}/sony-fusion3-dev/android_kernel_sony_apq8064.git" kernel/sony/apq8064
-          clone_tree "${G}/sony-fusion3-dev/proprietary_vendor_sony.git" vendor/sony
+          cd ~/pe/device/sony/odin
+          if [ -f lineage.mk ]; then mv lineage.mk aosp_odin.mk; fi
+          if [ -f lineage_odin.mk ]; then mv lineage_odin.mk aosp_odin.mk; fi
+          sed -i 's/vendor\/lineage/vendor\/aosp/g' aosp_odin.mk
+          sed -i 's/lineage_odin/aosp_odin/g' aosp_odin.mk
+          sed -i 's/lineage_odin/aosp_odin/g' AndroidProducts.mk
 
       - name: Build ROM
         run: |
-          cd ~/voltage
-          mkdir -p external/chromium-webview && touch external/chromium-webview/Android.mk
-          rm -rf hardware/ril device/google/cuttlefish/guest/hals/ril device/google/cuttlefish/guest/hals/rild
-          sed -i '/sap-api-java-static/d' packages/modules/Bluetooth/android/app/Android.bp
+          cd ~/pe
           source build/envsetup.sh
-          lunch voltage_odin-userdebug
+          lunch aosp_odin-userdebug
           mka bacon -j$(nproc --all)
 
-      - name: Upload ZIP to Pixeldrain
-        if: success()
+      - name: Upload to Pixeldrain
         run: |
-          cd ~/voltage/out/target/product/odin
-          curl -T VoltageOS*.zip https://pixeldrain.com
+          cd ~/pe/out/target/product/odin
+          curl -T PixelExperience*.zip https://pixeldrain.com
